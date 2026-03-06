@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        felt: {
+                            900: '#1a3a1a',
+                            800: '#1e4d1e',
+                            700: '#256025',
+                            600: '#2d752d',
+                            500: '#357a35',
+                        },
+                        gold: {
+                            300: '#ffe066',
+                            400: '#FFD700',
+                            500: '#DAA520',
+                            600: '#B8860B',
+                        },
+                        pill: {
+                            from: '#4a5a8a',
+                            to: '#6b7daa',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'Georgia', 'serif'],
+                        body: ['"Inter"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/style/main.css">
+    <script src="/js/main.js" defer></script>
+</head>
+
+<body class="felt-bg text-white font-body min-h-screen">
+    {{{body}}}
+</body>
+
+</html>

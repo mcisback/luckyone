@@ -1,0 +1,136 @@
+<div class="min-h-screen flex flex-col items-center relative overflow-hidden">
+
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-green-400/5 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- ═══ Header ═══ -->
+    <header class="pt-8 pb-2 text-center relative z-10">
+        <h1 class="font-display leading-tight">
+            <span class="text-white font-bold italic text-4xl md:text-5xl">Lucky</span><br>
+            <span class="text-gold-400 font-black italic text-5xl md:text-6xl">One</span>
+        </h1>
+    </header>
+
+    <!-- ═══ Balance ═══ -->
+    <div class="flex items-center gap-3 mt-3 mb-6 z-10">
+        <div class="bg-white/10 backdrop-blur rounded-full px-5 py-2 flex items-center gap-2 border border-white/10">
+            <svg class="w-4 h-4 text-gold-400" fill="currentColor" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>
+            <span id="balance" class="text-white font-semibold text-lg tabular-nums">0</span>
+            <span class="text-white/50 text-sm">€</span>
+        </div>
+        <div id="connection-dot" class="w-3 h-3 rounded-full bg-red-500 border-2 border-white/20 transition-colors"></div>
+    </div>
+
+    <!-- ═══ Main ═══ -->
+    <main class="w-full max-w-md px-4 pb-10 z-10 flex flex-col gap-6">
+
+        <!-- ── Jackpot ── -->
+        <section class="text-center">
+            <p class="text-white/60 text-sm font-medium tracking-wide">current</p>
+            <p class="text-gold-400 font-display font-bold text-xl italic">Jackpot</p>
+            <div class="mt-3 bg-white rounded-2xl px-6 py-4 flex items-center justify-center gap-3 shadow-lg shadow-black/30 mx-auto max-w-xs">
+                <span id="jackpot" class="text-gray-900 font-bold text-3xl tabular-nums">0,00</span>
+                <span class="text-gray-900 font-bold text-3xl">€</span>
+                <span class="w-4 h-4 rounded-full bg-green-600 border-2 border-green-700 flex-shrink-0"></span>
+            </div>
+            <!-- Countdown timer -->
+            <div id="jackpot-countdown" class="hidden mt-3 mx-auto max-w-xs">
+                <div class="bg-black/30 backdrop-blur border border-gold-400/20 rounded-xl px-4 py-3 flex items-center justify-center gap-3">
+                    <svg class="w-4 h-4 text-gold-400 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="text-gold-400 font-semibold text-sm">Jackpot In</span>
+                    <span id="countdown-seconds" class="text-white font-bold text-xl tabular-nums countdown-tick">30</span>
+                    <span class="text-white/50 text-sm">s</span>
+                </div>
+                <div class="mt-2 mx-auto countdown-bar"><div id="countdown-fill" class="countdown-fill"></div></div>
+            </div>
+            <div id="jackpot-alert" class="hidden mt-3 bg-gold-400/20 backdrop-blur border border-gold-400/30 text-gold-300 rounded-xl px-4 py-3 text-sm font-semibold animate-pulse"></div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- LOBBY VIEW (visible when NOT in a room) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <section id="view-lobby">
+            <p class="text-center text-white/70 font-medium text-sm tracking-wide mb-4">choose a table</p>
+            <div class="grid grid-cols-2 gap-3">
+                {{#each tables}}
+                <button class="table-btn bet-btn rounded-2xl py-5 px-4 text-center text-white font-semibold text-xl transition-all duration-200 active:scale-[0.97]" data-buyin="{{this.buyIn}}">
+                    {{this.label}}
+                </button>
+                {{/each}}
+            </div>
+        </section>
+
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <!-- ROOM VIEW (visible when IN a room) -->
+        <!-- ══════════════════════════════════════════════════════════════ -->
+        <section id="view-room" class="hidden">
+
+            <!-- Room header -->
+            <div class="text-center mb-4">
+                <p class="text-white/50 text-xs font-medium tracking-wider uppercase">Table</p>
+                <p id="room-buyin" class="text-gold-400 font-display font-bold text-2xl italic">0 €</p>
+            </div>
+
+            <!-- Players area -->
+            <div class="bg-black/20 backdrop-blur border border-white/10 rounded-2xl p-6">
+
+                <!-- Two player slots -->
+                <div class="flex items-center justify-center gap-4 mb-6">
+                    <!-- You -->
+                    <div class="text-center">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-green-400/30 to-green-600/20 border-2 border-green-500/40 flex items-center justify-center mb-2 mx-auto">
+                            <span class="text-green-400 font-display font-bold text-lg">You</span>
+                        </div>
+                        <div id="you-status" class="text-green-400/70 text-xs font-medium">Joined</div>
+                    </div>
+
+                    <!-- VS -->
+                    <span class="text-gold-400 font-display font-black text-xl italic px-2">VS</span>
+
+                    <!-- Opponent -->
+                    <div class="text-center">
+                        <div id="opponent-avatar" class="w-16 h-16 rounded-full bg-white/5 border-2 border-white/10 flex items-center justify-center mb-2 mx-auto opponent-empty">
+                            <span id="opponent-label" class="text-white/30 text-2xl">?</span>
+                        </div>
+                        <div id="opponent-status" class="text-white/30 text-xs font-medium">Waiting...</div>
+                    </div>
+                </div>
+
+                <!-- Round result (shown after each round) -->
+                <div id="round-result" class="hidden text-center mb-4"></div>
+
+                <!-- Bet button area -->
+                <div id="bet-area" class="text-center">
+                    <p id="bet-message" class="text-white/40 text-sm mb-3 italic">Waiting for opponent to join...</p>
+                    <button id="btn-bet" class="hidden bet-btn rounded-full py-4 px-10 text-white font-semibold text-lg transition-all duration-200 active:scale-[0.97] w-full">
+                        Bet
+                    </button>
+                </div>
+
+                <!-- Leave button -->
+                <button id="btn-leave" class="mt-4 w-full text-center text-red-400/70 hover:text-red-400 text-sm font-medium transition-colors py-2">
+                    Leave Table
+                </button>
+            </div>
+        </section>
+
+        <!-- ── Round History ── -->
+        <section>
+            <p class="text-white/50 text-xs font-medium tracking-wider uppercase mb-2 text-center">History</p>
+            <div id="round-history" class="space-y-2">
+                <p class="text-white/30 text-sm text-center italic">No rounds yet</p>
+            </div>
+        </section>
+
+        <!-- ── Live Feed ── -->
+        <section>
+            <p class="text-white/50 text-xs font-medium tracking-wider uppercase mb-2 text-center">Live Feed</p>
+            <div id="feed" class="bg-black/20 backdrop-blur border border-white/10 rounded-2xl p-4 max-h-52 overflow-y-auto space-y-2 feed-scroll">
+                <p class="text-white/30 text-sm italic">Connecting...</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="pb-6 text-center text-white/20 text-xs z-10">
+        Lucky One — Play Money Only
+    </footer>
+</div>
